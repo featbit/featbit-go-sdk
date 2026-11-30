@@ -8,6 +8,9 @@ import (
 	"log/slog"
 )
 
+// Deprecated: use GeClause, GtClause, LeClause, or LtClause.
+const ThanClause = "Than"
+
 const (
 	ReasonFlagOff          = "flag off"
 	ReasonTargetMatch      = "target match"
