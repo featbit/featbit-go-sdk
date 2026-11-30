@@ -22,14 +22,16 @@ func (e *evaluator) ifUserMatchRule(user *FBUser, conditions []data.Condition) b
 
 func (e *evaluator) ifUserMatchCondition(user *FBUser, condition *data.Condition) bool {
 	op := condition.Op
-	// segment hasn't any operation
-	if op == "" {
+	// Segment membership is identified by property, even when the server sends
+	// an op such as IsOneOf alongside it.
+	if condition.Property == IsInSegmentClause || condition.Property == NotInSegmentClause {
 		op = condition.Property
 	}
-	if strings.Contains(op, ThanClause) {
-		return thanCondition(user, condition)
-	}
 	switch op {
+	case SemVerIsOneOfClause, SemVerNotOneOfClause, SemVerLtClause, SemVerLeClause, SemVerGtClause, SemVerGeClause:
+		return semanticVersionCondition(user.Get(condition.Property), condition.Value, op)
+	case GeClause, GtClause, LeClause, LtClause:
+		return thanCondition(user, condition)
 	case EqClause:
 		return equalsCondition(user, condition)
 	case NeqClause:
